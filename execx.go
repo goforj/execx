@@ -755,7 +755,7 @@ func (c *Cmd) Output() (string, error) {
 //
 //	out, _ := execx.Command("printf", "hello").OutputBytes()
 //	fmt.Println(string(out))
-//	// #string hello
+//	// hello
 func (c *Cmd) OutputBytes() ([]byte, error) {
 	result, err := c.Run()
 	return []byte(result.Stdout), err
@@ -766,9 +766,12 @@ func (c *Cmd) OutputBytes() ([]byte, error) {
 //
 // Example: output trimmed
 //
-//	out, _ := execx.Command("printf", "hello\n").OutputTrimmed()
+//	out, err := execx.Command("printf", "hello\n").OutputTrimmed()
+//	if err != nil {
+//		panic(err)
+//	}
 //	fmt.Println(out)
-//	// #string hello
+//	// hello
 func (c *Cmd) OutputTrimmed() (string, error) {
 	result, err := c.Run()
 	return strings.TrimSpace(result.Stdout), err

@@ -10,7 +10,10 @@ func main() {
 	// OutputTrimmed executes the command and returns trimmed stdout and any error.
 
 	// Example: output trimmed
-	out, _ := execx.Command("printf", "hello\n").OutputTrimmed()
+	out, err := execx.Command("printf", "hello\n").OutputTrimmed()
+	if err != nil {
+		panic(err)
+	}
 	fmt.Println(out)
-	// #string hello
+	// hello
 }

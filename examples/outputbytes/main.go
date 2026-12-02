@@ -12,5 +12,5 @@ func main() {
 	// Example: output bytes
 	out, _ := execx.Command("printf", "hello").OutputBytes()
 	fmt.Println(string(out))
-	// #string hello
+	// hello
 }
