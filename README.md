@@ -17,7 +17,7 @@
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/execx" ><img src="https://codecov.io/github/goforj/execx/graph/badge.svg?token=RBB8T6WQ0U"/></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-130-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-137-brightgreen" alt="Tests (Linux CI)">
 <!-- test-count:embed:end -->
 
 </p>

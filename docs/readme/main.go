@@ -8,10 +8,12 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -62,7 +64,7 @@ func run() error {
 		return err
 	}
 
-	out, err = updateTestsSection(out, testsCount)
+	out, err = updateTestsSection(out, testsCount, runtime.GOOS)
 	if err != nil {
 		return err
 	}
@@ -467,42 +469,53 @@ func countTestsIn(directory string) (int, error) {
 	cmd := exec.Command("go", "test", "./...", "-run", "Test", "-count=1", "-json")
 	cmd.Dir = directory
 
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &out
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	runErr := cmd.Run()
+	return countTestOutput(stdout.Bytes(), stderr.Bytes(), runErr)
+}
 
-	if err := cmd.Run(); err != nil {
-		return 0, fmt.Errorf("go test -json in %s: %w\n%s", directory, err, out.String())
+// countTestOutput keeps dependency diagnostics out of the structured test stream.
+func countTestOutput(stdout, stderr []byte, runErr error) (int, error) {
+	if runErr != nil {
+		return 0, fmt.Errorf("go test -json: %w\nstdout:\n%s\nstderr:\n%s", runErr, stdout, stderr)
 	}
 
 	var total int
-	dec := json.NewDecoder(bytes.NewReader(out.Bytes()))
-
-	for dec.More() {
+	dec := json.NewDecoder(bytes.NewReader(stdout))
+	for {
 		var event struct {
 			Action string `json:"Action"`
 			Test   string `json:"Test"`
 		}
-		if err := dec.Decode(&event); err != nil {
-			return 0, err
+		err := dec.Decode(&event)
+		if err == io.EOF {
+			return total, nil
+		}
+		if err != nil {
+			return 0, fmt.Errorf("decode go test JSON: %w\nstdout:\n%s\nstderr:\n%s", err, stdout, stderr)
 		}
 		if event.Action == "run" && event.Test != "" {
 			total++
 		}
 	}
-
-	return total, nil
 }
 
 var testsBadgePattern = regexp.MustCompile(`tests-\d+-brightgreen`)
 
-// updateTestsSection limits badge updates to the explicit test-count marker boundary.
-func updateTestsSection(readme string, tests int) (string, error) {
+// updateTestsSection publishes the Linux CI count because platform-specific test files
+// produce different totals on other systems. Local generation preserves that evidence.
+func updateTestsSection(readme string, tests int, goos string) (string, error) {
 	start := strings.Index(readme, testCountStart)
 	end := strings.Index(readme, testCountEnd)
 
 	if start == -1 || end == -1 || end < start {
 		return "", fmt.Errorf("test count anchors not found or malformed")
+	}
+
+	if goos != "linux" {
+		return readme, nil
 	}
 
 	before := readme[:start+len(testCountStart)]
@@ -514,7 +527,7 @@ func updateTestsSection(readme string, tests int) (string, error) {
 		leading = "\n"
 	}
 
-	badge := fmt.Sprintf("%s    <img src=\"https://img.shields.io/badge/tests-%d-brightgreen\" alt=\"Tests\">\n", leading, tests)
+	badge := fmt.Sprintf("%s    <img src=\"https://img.shields.io/badge/tests-%d-brightgreen\" alt=\"Tests (Linux CI)\">\n", leading, tests)
 
 	return before + badge + after, nil
 }
