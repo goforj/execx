@@ -10,4 +10,6 @@
 // Pipelines start every stage concurrently. Stage configuration methods apply
 // to the stage on which they are called, while PipeStrict, PipeBestEffort,
 // WithPTY, and shadow-print settings apply to the full chain.
+//
+// Deprecated: Use github.com/goforj/process instead.
 package execx

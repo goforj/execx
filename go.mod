@@ -1,3 +1,4 @@
+// Deprecated: Use github.com/goforj/process instead.
 module github.com/goforj/execx
 
 go 1.27.0

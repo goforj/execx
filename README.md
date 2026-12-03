@@ -1,3 +1,9 @@
+# Execx has moved to Process
+
+Use [Process](https://github.com/goforj/process) for new development. Existing Execx imports and version pins continue to work. The final Execx release is v1.2.2, and this repository remains frozen after that release.
+
+Follow the [migration guide](https://github.com/goforj/process/blob/main/docs/migration/from-execx.md) to update an application. Process has its own module path and types. Update API boundaries that exchange Execx values together.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/goforj/execx/main/docs/images/logo.png" width="300" alt="execx logo">
 </p>
@@ -15,7 +21,7 @@
 <img src="https://img.shields.io/github/v/tag/goforj/execx?label=version&sort=semver" alt="Latest tag">
   <a href="https://github.com/goforj/execx/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgoforj%2Fexecx%2Frelease-badges%2Frelease.json&amp;query=%24.count&amp;label=releases&amp;color=blue" alt="Published GitHub release count"></a>
 <!-- goforj:release-badges:end -->
-    <a href="https://codecov.io/gh/goforj/execx" ><img src="https://codecov.io/github/goforj/execx/graph/badge.svg?token=RBB8T6WQ0U"/></a>
+    <a href="https://codecov.io/gh/goforj/execx" ><img src="https://codecov.io/github/goforj/execx/graph/badge.svg"/></a>
 <!-- test-count:embed:start -->
     <img src="https://img.shields.io/badge/tests-137-brightgreen" alt="Tests (Linux CI)">
 <!-- test-count:embed:end -->
