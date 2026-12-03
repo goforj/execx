@@ -2,6 +2,8 @@
 
 Use [Process](https://github.com/goforj/process) for new development. Existing Execx imports and version pins continue to work. The final Execx release is v1.2.2, and this repository remains frozen after that release.
 
+Process names the library's responsibility directly: running commands and managing subprocesses. It tells users what the package does more clearly than Execx.
+
 Follow the [migration guide](https://github.com/goforj/process/blob/main/docs/migration/from-execx.md) to update an application. Process has its own module path and types. Update API boundaries that exchange Execx values together.
 
 <p align="center">
